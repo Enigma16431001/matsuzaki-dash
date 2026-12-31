@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Dash,CHARGE,MAX_GAP} from './runner.js'
+import {bindControls} from './inputs.js'
 
 function reach(game,z){
  while(game.m<z&&!game.ended)game.update(.01)
@@ -116,4 +117,89 @@ test('A route remains playable at high speed across seeds and frame rates',()=>{
   assert.ok(g.rows.length<10&&g.items.length<62)
  }
  assert.equal(routes.size,36)
+})
+
+function inputFixture(){
+ const scene=Object.assign(new EventTarget(),{clientWidth:393,clientHeight:852})
+ const pause=new EventTarget(),events=new EventTarget()
+ pause.getBoundingClientRect=()=>({left:280,right:380,top:10,bottom:54})
+ const game=new Dash(),actions=[]
+ let stops=0
+ const reset=bindControls({
+  scene,pause,events,running:()=>!stops,
+  move:dir=>{actions.push(dir);game.act(dir)},stop:()=>{stops++}
+ })
+ const send=(el,type,x=0,y=0,props={})=>{
+  const e=Object.assign(new Event(type,{cancelable:true}),{
+   pointerId:12,isPrimary:true,pointerType:'touch',button:0,
+   clientX:x,clientY:y,...props
+  })
+  el.dispatchEvent(e)
+ }
+ return {scene,pause,events,send,game,actions,reset,stops:()=>stops}
+}
+
+test('A downward swipe slides once, even with focus loss or a compatibility click',()=>{
+ const {scene,pause,events,send,game,actions,stops}=inputFixture()
+ send(scene,'pointerdown',150,260)
+ send(events,'pointermove',150,296)
+ send(events,'blur')
+ send(events,'pointermove',150,357)
+ send(events,'pointerup',151,427)
+ send(pause,'click',151,427,{detail:1})
+ assert.deepEqual(actions,['down'])
+ assert.ok(game.sliding)
+ assert.equal(stops(),0)
+})
+test('A swipe ending on the pause button only triggers its original movement',()=>{
+ for(const [x,y,action] of [[320,1,'down'],[310,207,'up'],[115,31,'right'],[390,31,'left']]){
+  const {scene,pause,events,send,actions,stops}=inputFixture()
+  send(scene,'pointerdown',x,y)
+  send(events,'pointerup',310,31)
+  send(pause,'click',310,31,{detail:1})
+  assert.deepEqual(actions,[action])
+  assert.equal(stops(),0)
+ }
+})
+test('A clean pause tap triggers once with no slide',()=>{
+ const {pause,events,send,game,actions,stops}=inputFixture()
+ send(pause,'pointerdown',324,36)
+ send(events,'pointermove',324,38)
+ assert.equal(stops(),0)
+ send(events,'pointerup',326,39)
+ send(pause,'click',326,39,{detail:1})
+ assert.equal(stops(),1)
+ assert.deepEqual(actions,[])
+ assert.equal(game.sliding,false)
+})
+test('Dragging from the button, cancellation, leaving it, and resetting cannot pause',()=>{
+ for(const kind of ['drag','cancel','outside','reset','lost']){
+  const {pause,events,send,actions,stops,reset}=inputFixture()
+  send(pause,'pointerdown',321,51)
+  if(kind==='drag')send(events,'pointermove',321,135)
+  if(kind==='cancel')send(events,'pointercancel')
+  if(kind==='reset')reset()
+  if(kind==='lost')send(pause,'lostpointercapture')
+  send(events,'pointerup',321,kind==='outside'?58:51)
+  send(pause,'click',321,51,{detail:1})
+  assert.equal(stops(),0,kind)
+  assert.deepEqual(actions,[])
+ }
+})
+test('A second finger cannot turn a swipe into a pause',()=>{
+ const {scene,pause,events,send,actions,stops}=inputFixture()
+ const other={pointerId:15,isPrimary:false}
+ send(scene,'pointerdown',115,242)
+ send(pause,'pointerdown',315,31,other)
+ send(events,'pointerup',315,31,other)
+ send(pause,'click',315,31,{...other,detail:1})
+ send(events,'pointerup',115,385)
+ assert.deepEqual(actions,['down'])
+ assert.equal(stops(),0)
+})
+test('Keyboard activation of the pause button still works',()=>{
+ const {pause,send,actions,stops}=inputFixture()
+ send(pause,'click',0,0,{pointerType:'',detail:0})
+ assert.equal(stops(),1)
+ assert.deepEqual(actions,[])
 })

@@ -1,5 +1,6 @@
 import {Dash,clamp,zones,MAX_GAP,CHARGE} from './runner.js'
 import {createArt,render} from './art.js'
+import {bindControls} from './inputs.js'
 const $=id=>document.getElementById(id)
 const write=(id,v)=>{const el=$(id);if(el.textContent!==String(v))el.textContent=v}
 const get=key=>{try{return localStorage.getItem('matsuzaki-'+key)}catch{return null}}
@@ -8,7 +9,7 @@ const moves={ArrowUp:'up',KeyW:'up',Space:'up',ArrowDown:'down',KeyS:'down',Arro
 const tips={jump:'ジャンプ',slide:'スライディング',block:'右へ移動',turn:'曲がり角'}
 const ctx=$('scene').getContext('2d',{alpha:false})
 const bestValue=()=>Math.max(0,parseInt(get('distance'),10)||0)
-let art,game,width,height,swipe=null,mode='title',prev=0,ending=0,delay=0,particles=[],toastUntil=0
+let art,game,width,height,mode='title',prev=0,ending=0,delay=0,particles=[],toastUntil=0
 let muted=get('mute')==='1',sound,fxNoise,master,lastStep=-1,oldBest=0,dirty=false,scaleCap=2,slow=0
 // Small original procedural sound effects. Sound starts only after an intentional user action.
 function unlock(){
@@ -99,7 +100,7 @@ function layout(){
  dirty=true
 }
 function switchMode(next){
- mode=next;swipe=null;prev=0;dirty=true
+ mode=next;resetControls();prev=0;dirty=true
  $('app').dataset.mode=mode
  $('splash').hidden=!['title','loading','manual'].includes(next)
  $('splash').inert=next!=='title'
@@ -167,6 +168,7 @@ function pauseOrResume(){
 function updateHud(){
  const g=game
  write('dist',Math.floor(g.m).toLocaleString('ja-JP'))
+ $('dist').classList.toggle('long',g.m>=1000)
  write('amount',g.coins)
  write('district',zones[g.zone])
  $('guard').hidden=!g.shield
@@ -226,24 +228,14 @@ function loop(now){
  }
  dirty=false
 }
-function swipeMove(e){
- if(!swipe||swipe.id!==e.pointerId||mode!=='run')return
- const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y
- if(Math.max(Math.abs(dx),Math.abs(dy))<clamp(Math.min(width,height)*.049,13,34))return
- const action=Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy<0?'up':'down'
- game.act(action);swipe=null
-}
-$('scene').addEventListener('pointerdown',e=>{
- if(mode!=='run'||e.button!==0)return
- swipe={id:e.pointerId,x:e.clientX,y:e.clientY}
- $('scene').setPointerCapture?.(e.pointerId)
+const resetControls=bindControls({
+ scene:$('scene'),pause:$('pause'),running:()=>mode==='run',
+ move:direction=>game.act(direction),stop:()=>dialog('pause')
 })
-window.addEventListener('pointermove',swipeMove)
-window.addEventListener('pointerup',e=>{swipeMove(e);if(e.pointerId===swipe?.id)swipe=null})
-window.addEventListener('pointercancel',()=>swipe=null)
 window.addEventListener('contextmenu',e=>e.preventDefault())
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.target===$('pause')&&(e.code==='Enter'||e.code==='Space'))return
  if(e.code in moves||['Enter','Escape','KeyP'].includes(e.code))e.preventDefault()
  if(e.repeat)return
  if(e.code==='Escape'||e.code==='KeyP'){pauseOrResume();return}
@@ -258,7 +250,6 @@ $('manual').onclick=()=>dialog('manual')
 $('go').onclick=proceed
 $('home').onclick=title
 $('retry').onclick=play
-$('pause').onclick=pauseOrResume
 $('sound').onclick=()=>{muted=!muted;save('mute',muted?1:0);unlock();setSound();soundFx('select')}
 $('share').onclick=async()=>{
  const url='https://enigma16431001.github.io/matsuzaki-dash/'
@@ -277,9 +268,11 @@ for(let i=0;i<23;i++){
  spark.style.cssText='left:'+((i*37.1)%98)+'%;bottom:'+((i*23.4)%65)+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+(3+i%5)+'s;animation-delay:-'+(i*.73)+'s'
  $('embers').append(spark)
 }
-function suspend(){if(mode==='run'||mode==='resume')pauseOrResume()}
-window.addEventListener('blur',suspend)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()})
+// A mobile browser can lose focus briefly during a gesture. Only suspend
+// automatically when the page actually moves into the background.
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&(mode==='run'||mode==='resume'))pauseOrResume()
+})
 window.addEventListener('resize',layout)
 window.visualViewport?.addEventListener('resize',layout)
 playback()

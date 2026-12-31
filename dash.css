@@ -20,7 +20,13 @@ h1,h2,p{margin:0}
 .shade{background:linear-gradient(90deg,#001126a3,#00112966 27%,transparent 58%),linear-gradient(transparent 63%,#00091855)}
 #embers span{position:absolute;display:block;background:#ecff80;border-radius:50%;box-shadow:0 0 9px #c6ff29;animation:float linear infinite}
 @keyframes float{from{transform:translateY(4vh) scale(.4);opacity:0}30%,75%{opacity:.92}to{transform:translate(-9vw,-23vh) scale(.8);opacity:0}}
-#toolbar{display:flex;gap:10px;position:absolute;right:var(--sr);top:var(--st)}
+#toolbar{display:flex;align-items:center;gap:10px;position:absolute;right:var(--sr);top:var(--st);pointer-events:none}
+#toolbar button{pointer-events:auto}
+#pause{min-height:46px;gap:5px;padding:0 13px;color:white;border:1.5px solid #daff65;border-radius:14px;background:#041327ef;box-shadow:0 3px 0 #040c1c;font-size:16px;font-weight:850;white-space:nowrap;touch-action:none}
+#pause>*{pointer-events:none}
+#pause svg{width:21px;height:21px;color:var(--acid)}
+#pause:active{transform:none;background:#294435}
+#pause:focus-visible{outline-color:var(--acid)}
 .icon{width:46px;height:46px;background:#051628cc;border:1.5px solid #a3d6e585;border-radius:14px;box-shadow:0 3px 0 #040c1c;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .icon svg{width:24px;height:24px}
 .icon:hover{background:#153958e8}
@@ -176,6 +182,9 @@ h2{font-size:clamp(25px,4.7vh,36px);font-style:italic;letter-spacing:.045em;font
  #reason,#record{font-size:14px}
 }
 @media (max-width:460px){
+ #pause{min-height:44px;font-size:14px;gap:3px;padding:0 9px}
+ #pause svg{width:18px;height:18px}
+ #dist.long{font-size:6vw}
  .readout b{font-size:clamp(27px,8.55vw,38px)}
  .readout i{font-size:5.45vw}
  .telemetry{gap:6px}
@@ -186,7 +195,9 @@ h2{font-size:clamp(25px,4.7vh,36px);font-style:italic;letter-spacing:.045em;font
  #energy #guard{margin-left:1px;width:17px}
  #app[data-mode=end] h2{font-size:min(6.6vw,27px)}
 }
-@media (max-width:345px){
+@media (max-width:360px){
+ #app[data-mode=run] #toolbar{gap:5px}
+ #pause{padding:0 7px;font-size:13px;gap:2px}
  .readout b{font-size:24px}
  #app[data-mode=run] .icon{width:36px;height:38px}
  #energy b{font-size:15px}

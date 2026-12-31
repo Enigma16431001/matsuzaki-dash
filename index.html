@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://enigma16431001.github.io/matsuzaki-dash/night.webp">
 <title>マツザキダッシュ</title>
 <link rel="icon" href="./bolt.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./dash.css">
+<link rel="stylesheet" href="./dash.css?v=2">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols">
@@ -48,7 +48,7 @@
  </section>
  <div id="toolbar">
   <button class="icon" aria-label="サウンド切替" id="sound"><svg><use href="#i-audio"/></svg></button>
-  <button class="icon" aria-label="一時停止" id="pause" hidden><svg><use href="#i-pause"/></svg></button>
+  <button type="button" id="pause" aria-label="一時停止" hidden><svg aria-hidden="true"><use href="#i-pause"/></svg><span>一時停止</span></button>
  </div>
  <section id="hud" hidden>
   <div class="telemetry">
@@ -73,7 +73,7 @@
       <div><span class="leap">↑</span><b>ジャンプ</b><p>黄色の柵を越える</p></div>
       <div><span class="low">↓</span><b>スライディング</b><p>水色の門をくぐる</p></div>
      </div>
-     <p class="how"><span class="mobile">画面を上下左右にスワイプ。</span><span class="pc">矢印キー・WASD・ドラッグで操作。</span>曲がり角では矢印の方向に<span class="mobile">スワイプ</span><span class="pc">入力</span>！</p>
+     <p class="how"><span class="mobile">画面を上下左右にスワイプ。</span><span class="pc">矢印キー・WASD・ドラッグで操作。</span>曲がり角では矢印の方向に<span class="mobile">スワイプ</span><span class="pc">入力</span>！<br>休むときは右上の「一時停止」を<span class="mobile">タップ。</span><span class="pc">クリック。</span></p>
      <div class="tips">
       <p><svg><use href="#i-rad"/></svg><span>ぶつかると放射線が接近。追いつかれたら終了！</span></p>
       <p><svg><use href="#i-bolt"/></svg><span>稲妻で距離を回復。18個集めると無敵ダッシュ！</span></p>
@@ -94,5 +94,5 @@
  </div>
  <div id="resume" hidden></div>
 </main>
-<script type="module" src="dash.js"></script>
+<script type="module" src="dash.js?v=2"></script>
 </body></html>
