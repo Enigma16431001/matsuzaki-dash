@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#031328">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="銀のバッグを手に、マツザキが夜の街を駆け抜ける！ 左右移動、ジャンプ、スライディングで迫る放射線から逃げよう。">
+<meta name="description" content="マツザキが夜の街から朝日の海へ駆け抜ける！ 6種類のアイテムを使って全5ステージをクリアしよう。エンドレスにも挑戦！">
 <meta property="og:title" content="マツザキダッシュ">
-<meta property="og:description" content="迫る放射線から逃げきれ！ スワイプ操作のナイトラン。">
+<meta property="og:description" content="ネオン商店街から夜明けの海岸まで、迫る放射線から逃げきれ！ 全5ステージで星15個に挑戦。">
 <meta property="og:image" content="https://enigma16431001.github.io/matsuzaki-dash/night.webp">
 <title>マツザキダッシュ</title>
 <link rel="icon" href="./bolt.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./dash.css?v=2">
+<link rel="stylesheet" href="./dash.css?v=3">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols">
@@ -28,6 +28,9 @@
 <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V2M7 7l5-5 5 5M6 11H3v10h18V11h-3"/></symbol>
 <symbol id="i-rad" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="12" cy="12" r="2.1"/><path d="M1 12A11 11 0 0 1 6.5 2.47l3.8 6.58A3.4 3.4 0 0 0 8.6 12Zm22 0a11 11 0 0 0-5.5-9.53l-3.8 6.58a3.4 3.4 0 0 1 1.7 2.95ZM6.5 21.53a11 11 0 0 0 11 0l-3.8-6.58a3.4 3.4 0 0 1-3.4 0Z"/></g></symbol>
 <symbol id="i-direction" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="1.2" d="M2 11 12 1l10 10-3.5 3.5-4-4V22h-5V10.5l-4 4Z"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><path d="M5 21V3m0 1c6-4 8 4 15 0v10c-7 4-9-4-15 0"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 1 3.4 6.9L23 9l-5.5 5.4 1.3 7.5L12 18.3l-6.8 3.6 1.3-7.5L1 9l7.6-1.1Z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7" stroke-width="3.4"/></symbol>
 </svg>
 <main id="app" data-mode="title">
  <canvas id="scene" aria-label="マツザキが夜の街を駆け抜ける3車線のコース"></canvas>
@@ -40,9 +43,12 @@
    <p><svg><use href="#i-rad"/></svg>迫る放射線から逃げきれ！</p>
   </div>
   <div id="startArea">
-   <div class="best"><svg><use href="#i-cup"/></svg> ベスト <b id="best">0</b><i>m</i></div>
+   <div class="best"><span id="startNumber">STAGE 01</span><span id="startName">ネオン商店街</span><small id="startGoal">200 m</small></div>
    <button class="cta" id="start"><svg><use href="#i-play"/></svg><span>スタート</span></button>
-   <button id="manual"><svg><use href="#i-info"/></svg>遊び方</button>
+   <div class="modes">
+    <button id="choose"><svg><use href="#i-route"/></svg>ステージ選択</button>
+    <button id="manual"><svg><use href="#i-info"/></svg>遊び方</button>
+   </div>
    <p id="error" hidden>読み込みに失敗しました。タップして再試行してください。</p>
   </div>
  </section>
@@ -57,6 +63,8 @@
     <div class="meter"><i id="power"></i></div>
    </div>
   </div>
+  <div id="route" hidden><div><i id="journey"></i></div><svg><use href="#i-route"/></svg><b id="left"></b></div>
+  <div id="effects" hidden><span id="magnet" hidden></span><span id="clock" hidden></span><span id="rush" hidden></span></div>
   <div id="prompt" hidden>
     <svg><use href="#i-direction"/></svg>
     <div><b id="motion"></b><small id="action"></small></div>
@@ -66,7 +74,12 @@
  </section>
  <div id="veil" hidden>
   <section id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+    <p id="eyebrow" hidden></p>
     <h2 id="panelTitle"></h2>
+    <div id="picker" hidden>
+     <div id="courseScore"></div>
+     <div id="courseList"></div>
+    </div>
     <div id="guide" hidden>
      <div class="guides">
       <div><span class="sides">← →</span><b>左右に移動</b><p>赤い車を避ける</p></div>
@@ -76,9 +89,14 @@
      <p class="how"><span class="mobile">画面を上下左右にスワイプ。</span><span class="pc">矢印キー・WASD・ドラッグで操作。</span>曲がり角では矢印の方向に<span class="mobile">スワイプ</span><span class="pc">入力</span>！<br>休むときは右上の「一時停止」を<span class="mobile">タップ。</span><span class="pc">クリック。</span></p>
      <div class="tips">
       <p><svg><use href="#i-rad"/></svg><span>ぶつかると放射線が接近。追いつかれたら終了！</span></p>
-      <p><svg><use href="#i-bolt"/></svg><span>稲妻で距離を回復。18個集めると無敵ダッシュ！</span></p>
-      <p><svg><use href="#i-shield"/></svg><span>青いシールドはミスを1回防ぐ。</span></p>
+      <p><svg><use href="#i-star"/></svg><span>完走でクリア！ ノーダメージと稲妻の目標達成でさらに星を1つずつ獲得。</span></p>
      </div>
+     <div id="itemsGuide"></div>
+    </div>
+    <div id="victory" hidden>
+     <div id="medals"></div>
+     <div id="objectives"></div>
+     <p id="upNext"></p>
     </div>
     <div id="result" hidden>
      <p id="record" hidden>ベスト更新！</p>
@@ -86,13 +104,14 @@
      <div id="stats"><span><svg><use href="#i-cup"/></svg><span id="top"></span></span><span><svg><use href="#i-bolt"/></svg><span id="count"></span></span></div>
      <p id="reason"></p>
     </div>
-    <div id="paused" hidden></div>
+    <div id="paused" hidden><span id="pauseDistance"></span><b id="pauseBolts"></b><small id="pauseTip"></small></div>
     <button class="cta" id="go"><svg><use href="#i-play"/></svg><span></span></button>
-    <div class="sub"><button id="home"><svg><use href="#i-home"/></svg>タイトル</button><button id="retry"><svg><use href="#i-retry"/></svg>やり直す</button><button id="share"><svg><use href="#i-share"/></svg>記録を共有</button></div>
+    <div class="sub"><button id="home"><svg><use href="#i-home"/></svg>タイトル</button><button id="toList" hidden><svg><use href="#i-route"/></svg>ステージ選択</button><button id="retry"><svg><use href="#i-retry"/></svg>やり直す</button><button id="share"><svg><use href="#i-share"/></svg>記録を共有</button></div>
     <div id="copy" hidden></div>
   </section>
  </div>
  <div id="resume" hidden></div>
+ <div id="confetti" aria-hidden="true" hidden></div>
 </main>
-<script type="module" src="dash.js?v=2"></script>
+<script type="module" src="dash.js?v=3"></script>
 </body></html>

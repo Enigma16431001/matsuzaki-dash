@@ -203,3 +203,109 @@ test('Keyboard activation of the pause button still works',()=>{
  assert.equal(stops(),1)
  assert.deepEqual(actions,[])
 })
+
+import {courses,powers,readStars,recordClear,rating,nextStage} from './courses.js'
+
+function completeStage(id,fps,withItems=true){
+ const events=[]
+ const g=new Dash(8,name=>events.push(name),true,id),acted=new Set()
+ if(!withItems)g.items=[]
+ while(!g.ended&&g.t<90){
+  const row=g.rows.find(r=>!r.taken)
+  if(g.corner&&!g.corner.armed)g.act(g.corner.dir>0?'right':'left')
+  if(row&&!g.corner){
+   const seconds=(row.z-g.m)/g.speed
+   if(seconds<1.1&&g.target!==row.path)g.act(row.path>g.target?'right':'left')
+   if(seconds<.44&&!acted.has(row)){
+    acted.add(row)
+    if(['jump','hurdle'].includes(row.kind))g.act('up')
+    if(['slide','beam'].includes(row.kind))g.act('down')
+   }
+  }
+  g.update(1/fps)
+ }
+ assert.ok(g.cleared,'goal '+id)
+ assert.equal(g.zone,id)
+ assert.equal(g.hits,0,'hits '+id+' '+fps)
+ assert.equal(g.turns,courses[id].rows.filter(r=>r[1]==='turn').length)
+ assert.equal(g.m,courses[id].length)
+ assert.equal(g.act('up'),false)
+ g.update(6)
+ assert.equal(events.filter(e=>e==='goal').length,1)
+ assert.equal(events.includes('end'),false)
+ return g
+}
+test('Every course is clearable with no pickups, and three stars are reachable at each frame rate',()=>{
+ assert.equal(courses.length,5)
+ for(const fps of [20,30,60,120]){
+  for(const id of courses.keys()){
+   assert.equal(rating(completeStage(id,fps,false)),2)
+   const g=completeStage(id,fps,true)
+   assert.equal(rating(g),3,'stage '+id+' actual '+g.coins+' target '+g.course.quota)
+  }
+ }
+})
+test('No stage can clear on idle. A failed run cannot overwrite a saved record',()=>{
+ const a=readStars(()=>2)
+ for(const id of courses.keys()){
+  const g=new Dash(0,()=>{},true,id)
+  g.update(150)
+  assert.ok(g.ended&&!g.cleared)
+  assert.equal(rating(g),0)
+  recordClear(g,a,()=>assert.fail())
+  assert.equal(a[id],2)
+ }
+})
+test('Star records and next stage survive replay and out-of-order completion',()=>{
+ const data=new Map(),read=()=>readStars(k=>data.get(k)),stars=read()
+ data.set('stars-0','NaN');data.set('stars-1','99')
+ assert.deepEqual(read(),[0,0,0,0,0])
+ assert.equal(nextStage(stars),0)
+ for(const id of [3,4,1,0,2]){
+  const g=completeStage(id,30)
+  recordClear(g,stars,(k,v)=>data.set(k,String(v)))
+  if(id===4)assert.equal(nextStage(stars,4),0)
+  g.hits=2;g.coins=0
+  assert.equal(rating(g),1)
+  recordClear(g,stars,()=>assert.fail('would reduce record'))
+  assert.equal(read()[id],3)
+ }
+ assert.equal(nextStage(read()),-1)
+})
+test('Magnet reaches all lanes, excludes other items and expires',()=>{
+ const g=new Dash()
+ g.items=[];g.rows=[];g.next=999
+ g.pickup({kind:'magnet'})
+ g.special(7,'coin',1);g.special(9,'shield',-1)
+ g.update(1)
+ assert.equal(g.coins,1);assert.equal(g.shield,false)
+ g.update(5.1)
+ assert.equal(g.magnet,0)
+ g.special(g.m+1,'coin',1);g.update(.2)
+ assert.equal(g.coins,1)
+})
+test('Recovery is capped. Clock wears off. Shockwave respects 50 metres and corners',()=>{
+ const g=new Dash()
+ g.gap=6;g.pickup({kind:'heart'});assert.equal(g.gap,16)
+ g.gap=28;g.pickup({kind:'heart'});assert.equal(g.gap,MAX_GAP)
+ g.pickup({kind:'clock'})
+ g.update(1);assert.ok(g.m<8)
+ g.update(3.01);assert.equal(g.slow,0);assert.ok(g.speed>11)
+ g.rows=[];g.corners=[{z:g.m+30,armed:false,done:false,dir:1}]
+ g.row(g.m+50,'jump',0);g.row(g.m+50.1,'slide',0)
+ g.pickup({kind:'pulse'})
+ assert.ok(g.rows[0].taken&&g.rows[0].broken)
+ assert.ok(!g.rows[1].taken)
+ assert.equal(g.corners[0].done,false)
+})
+test('Six pickup types are present in stage and endless play',()=>{
+ const kinds=new Set(),expected=Object.keys(powers).sort()
+ const g=new Dash()
+ for(let j=0;j<22;j++){
+  for(const item of g.items)kinds.add(item.kind)
+  g.m+=80;g.populate()
+ }
+ assert.deepEqual([...kinds].sort(),expected)
+ const onCourses=new Set(courses.flatMap((_,i)=>new Dash(1,()=>{},true,i).items.map(o=>o.kind)))
+ assert.deepEqual([...onCourses].sort(),expected)
+})

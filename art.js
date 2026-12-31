@@ -1,5 +1,6 @@
-import {clamp,MAX_GAP,JUMP,SLIDE} from './runner.js'
-import {camera,city,quad,line,circle,box,ramp,halo} from './city.js'
+import {clamp,MAX_GAP,JUMP,SLIDE} from './runner.js?v=3'
+import {camera,city,quad,line,circle,box,ramp,halo} from './city.js?v=3'
+import {powers} from './courses.js'
 const tau=Math.PI*2,ink='#06132a',white='#fff8df',lime='#d3ff2d',gold='#ffcc27'
 function surface(w,h){
  const c=document.createElement('canvas')
@@ -131,8 +132,94 @@ function barArt(high,wide){
  }
  return img
 }
+function specialArt(type){
+ const img=surface(176,176),c=img.getContext('2d')
+ const color=powers[type].color
+ c.translate(88,88)
+ c.lineJoin='round';c.lineCap='round'
+ halo(c,0,0,88,{clock:'153,70,255',magnet:'255,41,99',pulse:'255,122,19',heart:'17,255,108'}[type],.9)
+ const ring=[0,-67,44,-50,64,-17,57,32,28,60,-28,60,-57,32,-64,-17,-44,-50]
+ quad(c,ring,ramp(c,0,-63,0,57,'#fff',color,'#46539d'),ink,7)
+ c.save();c.scale(.86,.86);quad(c,ring,'#0e2042',white,3);c.restore()
+ if(type==='magnet'){
+  c.rotate(.43)
+  for(const [paint,width] of [[white,24],[color,17]]){
+   c.beginPath();c.moveTo(-25,-29);c.lineTo(-25,4);c.arc(0,4,25,Math.PI,0,true);c.lineTo(25,-29)
+   c.strokeStyle=paint;c.lineWidth=width;c.stroke()
+  }
+  for(const x of [-25,25])box(c,x-12,-38,24,21,'#eafffc',ink,3)
+ }else if(type==='clock'){
+  circle(c,0,2,35,color,white,5)
+  circle(c,0,2,26,'#38255a')
+  line(c,-7,-40,7,-40,white,8)
+  line(c,0,-15,0,2,white,7);line(c,0,2,14,9,white,7)
+ }else if(type==='heart'){
+  c.beginPath();c.moveTo(0,37);c.bezierCurveTo(-76,-13,-24,-58,0,-22);c.bezierCurveTo(24,-58,76,-13,0,37)
+  c.fillStyle=color;c.fill();c.strokeStyle=white;c.lineWidth=5;c.stroke()
+  line(c,-13,-3,13,-3,'#054c47',8);line(c,0,-16,0,10,'#054c47',8)
+ }else{
+  const pts=[]
+  for(let i=0;i<16;i++){
+   const a=i*tau/16,r=i%2?17:i%4?39:48
+   pts.push(Math.cos(a)*r,Math.sin(a)*r)
+  }
+  quad(c,pts,color,white,4);circle(c,0,0,10,white)
+ }
+ return img
+}
+function finishGate(){
+ const img=surface(900,650),c=img.getContext('2d')
+ const acid='#d6ff37'
+ for(const x of [20,818]){
+  rounded(c,x,65,62,578,8,'#112547',ink,10)
+  box(c,x+11,100,8,525,acid)
+  for(let i=0;i<8;i++)box(c,x+30,182+i*54,20,23,i%2?white:'#40b9ce')
+  rounded(c,x-14,590,90,55,5,'#28416a',ink,8)
+ }
+ rounded(c,8,12,884,157,24,'#08152b',ink,13)
+ rounded(c,13,16,874,147,20,null,acid,10)
+ for(const x of [35,673])for(let i=0;i<6;i++)for(let j=0;j<3;j++){
+  if((i+j)%2===0)box(c,x+32*i,42+32*j,32,32,white)
+ }
+ c.translate(271,40);c.transform(1,0,-.16,1,0,0)
+ const letters=[
+  [82,0,82,22,24,22,24,77,58,77,58,58,40,58,40,39,82,39,82,99,14,99,0,85,0,14,14,0],
+  [14,0,68,0,82,14,82,85,68,99,14,99,0,85,0,14],
+  [0,99,12,14,26,0,65,0,80,14,89,99,63,99,61,77,28,77,25,99],
+  [0,0,25,0,25,77,80,77,80,99,0,99]
+ ]
+ for(let i=0;i<4;i++){
+  quad(c,letters[i],acid)
+  if(i===1)box(c,25,22,32,55,ink)
+  if(i===2)quad(c,[31,55,35,22,54,22,58,55],ink)
+  c.translate(98,0)
+ }
+ return img
+}
+function goal(c,cam,g,art){
+ if(!g.course||g.course.length-g.m>82)return
+ const p=cam.at(g.course.length),s=p.s
+ c.save();c.globalAlpha=clamp((82-p.d)/19)
+ for(let j=0;j<3;j++)for(let i=0;i<18;i++){
+  const x=p.x+s*3*(i/18-.5)
+  box(c,x,p.y-s*.18+j*s*.06,s/6+.35,s*.06+.35,(i+j)%2?ink:white)
+ }
+ c.drawImage(art.finish,p.x-1.81*s,p.y-2.615*s,3.62*s,2.615*s)
+ c.restore()
+}
+export function preview(canvas,art,zone){
+ const {width:w,height:h}=canvas,c=canvas.getContext('2d')
+ const g={zone,m:[13,28,17,24,12][zone],x:0,t:1.4,rush:0,spin:0}
+ c.save()
+ // A low horizon in the place cards keeps the landmarks recognisable.
+ c.translate(0,-.018*h)
+ city(c,camera(w,h*1.55,g),g,{...art,compact:true})
+ c.restore()
+}
 export function createArt(textures){
  const a={...textures,frames:runnerFrames(textures.run),token:tokenArt(false),shield:tokenArt(true),van:vanArt()}
+ a.coin=a.token;a.finish=finishGate()
+ for(const type of ['heart','magnet','clock','pulse'])a[type]=specialArt(type)
  for(let key of ['jump','slide','hurdle','beam'])a[key]=barArt(key==='slide'||key==='beam',key==='slide'||key==='jump')
  return a
 }
@@ -150,11 +237,13 @@ function obstacle(c,p,row,assets,t){
  }
 }
 function pickup(c,p,o,art,g){
- const large=o.kind==='shield',x=p.x+p.s*o.lane,y=p.y-(.334+o.height+.04*Math.sin(g.t*4+.43*o.z))*p.s
- const d=(large?.88:.605)*p.s
+ const large=o.kind!=='coin',pull=!large&&(g.magnet||g.rush)?clamp(1-p.d/9)**2:0
+ const x=p.x+p.s*(o.lane+(g.x-o.lane)*pull)
+ const y=p.y-(.334+o.height+.04*Math.sin(g.t*4+.43*o.z)+pull*(g.height+.32-o.height))*p.s
+ const d=(large?1.05:.605)*p.s
  oval(c,x,p.y,d*.29,d*.058,'#050620a8')
  const flip=large?1:.64+.36*Math.sin(g.t*4.4+.1*o.z)
- c.drawImage(large?art.shield:art.token,x-d*flip/2,y-d/2,d*flip,d)
+ c.drawImage(art[o.kind],x-d*flip/2,y-d/2,d*flip,d)
 }
 function crossroads(c,cam,g){
  const turn=g.corners[0]
@@ -244,6 +333,7 @@ export function render(c,w,h,g,art,effects=[],death=0){
  const sky=c.createLinearGradient(0,0,0,h)
  sky.addColorStop(0,'#050b24');sky.addColorStop(1,'#172436');c.fillStyle=sky;c.fillRect(0,0,w,h)
  city(c,cam,g,art)
+ goal(c,cam,g,art)
  crossroads(c,cam,g)
  const back=[],objects=g.rows.concat(g.items).sort((a,b)=>b.z-a.z)
  for(const obj of objects){
@@ -259,6 +349,15 @@ export function render(c,w,h,g,art,effects=[],death=0){
  c.globalAlpha=1
  for(const row of back){
   if(row.kind!=='slide'&&row.kind!=='beam')obstacle(c,cam.at(row.z),row,art,g.t)
+ }
+ if(g.pulse>0){
+  const k=g.pulse/.65,p=cam.at(g.m+(1-k)*50)
+  c.save();c.globalAlpha=k
+  for(let j=0;j<3;j++){
+   c.beginPath();c.ellipse(p.x,p.y-p.s*.28,p.s*(1.65+j*.32),p.s*(.5+.17*j),0,0,tau)
+   c.lineWidth=p.s*.07;c.strokeStyle=j%2?white:'#ffad32';c.stroke()
+  }
+  c.restore()
  }
  drawHero(c,cam,art,g)
  for(const row of back){
@@ -288,5 +387,9 @@ export function render(c,w,h,g,art,effects=[],death=0){
  const wash=ramp(c,0,0,0,h,'#03061e8f','#040d2200','#040d2200','#040d2200','#010b259e')
  box(c,0,0,w,h,wash)
  if(g.stumble>.33)box(c,0,0,w,h,'rgba(255,58,0,'+((g.stumble-.33)*.47)+')')
- radiation(c,cam,g,death)
+ if(g.slow>0){
+  const edges=ramp(c,0,0,w,0,'#b983ff7a','#8e6fff00','#8e6fff00','#8e6fff00','#b983ff7a')
+  box(c,0,0,w,h,edges)
+ }
+ if(!g.cleared)radiation(c,cam,g,death)
 }
