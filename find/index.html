@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#30ceef">
+<meta name="description" content="6つのにぎやかな街で、そっくりさんに紛れたマツザキを見つけよう。毎日変わる問題で友達とタイム勝負！">
+<meta property="og:title" content="マツザキを探せ！">
+<meta property="og:description" content="白いマスク、オレンジの肩ひも、銀のバッグ。君は何秒で見つけられる？">
+<meta property="og:image" content="https://enigma16431001.github.io/matsuzaki-dash/find/hero.webp">
+<title>マツザキを探せ！</title>
+<link rel="icon" href="lens.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="game.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7" fill="#abf2ff"/><path d="M5.8 10A4 4 0 0 1 10 6" stroke="white" stroke-width="2"/><path d="m15.5 15.5 6 6" stroke-width="4.4"/></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="17" rx="3" fill="white"/><path d="M3 10h18V7a2.5 2.5 0 0 0-2.5-2.5h-13A2.5 2.5 0 0 0 3 7Z" fill="#ff624c"/><path d="M7.5 2v5m9-5v5m-8.5 8 2.6 2.5 5-5"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3Z" fill="#6ae5ae"/><path d="M8 3v15l8 3V6Z" fill="#ffffbc"/><path d="m5 15 5-4.5 5 2 4-4" stroke-width="1.6" stroke-dasharray="1 3"/></symbol>
+<symbol id="yes" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" stroke-width="4"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" stroke-width="4.5"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><path d="M6.2 8.2C6.2.6 18 1 18 7.7c0 4-6 3.6-6 7" stroke-width="3.6"/><circle cx="12" cy="20" r="1.1" fill="currentColor"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z" fill="currentColor"/><path d="M17 8q3 4 0 8m3-11q5 7 0 14"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z" fill="currentColor"/><path d="m16 9 6 6m-6 0 6-6"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" stroke-width="3.4"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" stroke-width="3.5"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16" stroke-width="3.5"/></symbol>
+<symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17C9 14 5 13 5 8.5a7 7 0 1 1 14 0c0 4.5-4 5.5-4 8.5Z" fill="#ffe236"/><path d="M10 21h4m-5-12 3 3 3-3m-3 3v5" stroke-width="2"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8.5" fill="#fff"/><path d="M12 9v5l3 1M9 2h6m-3 0v3m6.4 1.5 1.9-2"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="m12 1 3.2 6.8 7.5 1-5.5 5.4 1.4 7.5-6.6-3.6-6.6 3.6 1.4-7.5-5.5-5.4 7.5-1Z" fill="#ffe037" stroke-width="1.8"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="m2 11 10-9 10 9m-17-2v12h5v-7h4v7h5V9"/></symbol>
+<symbol id="retry" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.4 7M3 4v6h6" stroke-width="3"/></symbol>
+</defs></svg>
+<main>
+  <section id="homeScreen">
+    <picture class="cover"><source media="(max-aspect-ratio: 9/10)" srcset="phone.webp"><img src="hero.webp" alt="" fetchpriority="high"></picture>
+    <nav class="corner">
+      <button class="round" data-do="help" aria-label="遊び方" data-icon="help"></button>
+      <button class="round" data-do="sound" aria-label="音の切り替え" data-icon="volume"></button>
+    </nav>
+    <h1><img src="logo.svg" alt="マツザキを探せ！"></h1>
+    <div class="startArea">
+      <output id="record" hidden></output>
+      <button class="mainBtn gold" data-do="start" data-icon="search"><span id="startLabel">スタート</span><i data-icon="arrow"></i></button>
+      <div class="two">
+        <button data-do="daily" data-icon="calendar">今日の挑戦</button>
+        <button data-do="select" data-icon="map">フリー探索</button>
+      </div>
+    </div>
+  </section>
+  <section id="playScreen" class="rays" hidden>
+   <div class="layout">
+    <img class="miniLogo" src="logo.svg" alt="マツザキを探せ！">
+    <header class="status">
+      <div class="place"><span id="stageNo"></span><h2 id="stageTitle"></h2></div>
+      <div class="watch"><span data-icon="clock"></span><output id="timer">00:00.0</output></div>
+      <button class="round" data-do="pause" data-icon="pause" aria-label="一時停止"></button>
+    </header>
+    <div class="frame" id="frame">
+      <div id="picture">
+        <canvas id="painting" width="2100" height="2100" role="img" aria-label="絵を拡大し、お手本と同じマツザキをタップ"></canvas>
+        <div id="spot" hidden></div>
+        <div id="ring" hidden></div>
+        <div id="miss" hidden><i data-icon="exit"></i><b>+3秒</b></div>
+        <div id="notice" role="status" hidden></div>
+      </div>
+    </div>
+    <div class="detective">
+      <div class="sample">
+        <div class="avatar" id="model"></div>
+        <div class="features">
+          <strong>このマツザキを探せ！</strong>
+          <div><i class="mask"></i>白いマスク</div>
+          <div><i class="strap"></i>オレンジの肩ひも</div>
+          <div><i class="bag"></i>銀のバッグ</div>
+        </div>
+      </div>
+      <div class="tools">
+        <div class="zoom">
+          <button data-do="out" data-icon="minus" aria-label="縮小"></button>
+          <button data-do="reset" aria-label="全体を表示" id="scale">100%</button>
+          <button data-do="in" data-icon="plus" aria-label="拡大"></button>
+        </div>
+        <button class="gold" data-do="hint" data-icon="bulb"><span id="hintText">ヒント<small>+10秒</small></span></button>
+      </div>
+      <p class="tip">ピンチで拡大・ドラッグで移動</p>
+    </div>
+    <div id="foundPanel" hidden aria-live="polite"></div>
+   </div>
+  </section>
+  <section id="results" class="rays" hidden></section>
+</main>
+<div id="fireworks" aria-hidden="true"></div>
+<dialog id="sheet" aria-labelledby="heading"></dialog>
+<audio id="song" loop src="stroll.mp3" preload="none"></audio>
+<noscript>ゲームで遊ぶにはJavaScriptを有効にしてください。</noscript>
+</body>
+</html>
