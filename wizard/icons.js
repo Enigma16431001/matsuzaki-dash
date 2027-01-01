@@ -1,0 +1,31 @@
+const art={
+ sound:'<path d="M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8m2.5-11q7 7 0 14"/>',
+ mute:'<path d="M3 9h4l6-5v16l-6-5H3zM17 9l5 6m0-6-5 6"/>',
+ book:'<path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4Q16 3 12 6v15M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/>',
+ bag:'<path d="M5 7Q3 7 3 12v8q0 1 2 1h14q2 0 2-2v-7q0-5-2-5zM8 7Q8 2 12 2t4 5M3 10l7 4m11-4-7 4"/><rect x="10" y="12" width="4" height="5" rx="1"/>',
+ compass:'<circle cx="12" cy="12" r="9.5"/><path d="m7 17 3-7 7-3-3 7zM10 10l4 4M12 1v3m0 16v3M1 12h3m16 0h3"/>',
+ menu:'<path d="M4 5h16M4 12h16M4 19h16"/>',
+ arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>', chevron:'<path d="m9 5 7 7-7 7"/>',
+ close:'<path d="M5 5l14 14M19 5 5 19"/>',
+ star:'<path d="m12 1 2 7 5-3-3 5 7 2-7 2 3 5-5-3-2 7-2-7-5 3 3-5-7-2 7-2-3-5 5 3z" fill="currentColor" stroke-width=".6"/>',
+ fire:'<path d="M12 22C3 22 2 14 6 8c0 2 1 3 2 3 0-3 4-6 2-10 4 1 7 6 7 10l2-3c4 7 1 14-7 14Z" fill="currentColor" fill-opacity=".24"/><path d="M12 22q-5-2-1-6l2-3c1 3 5 6-1 9Z" fill="currentColor"/>',
+ wind:'<path d="M2 8h11a3 3 0 1 0-3-3M4 12h15a3 3 0 1 0-3-3M2 16h10a3 3 0 1 1-3 3"/>',
+ ice:[0,60,120].map(a=>'<path transform="rotate('+a+' 12 12)" d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3"/>').join(''),
+ shield:'<path d="M3 5l9-3 9 3-1 8q-1 5-8 9-7-4-8-9z"/><path d="M12 6v12q5-3 5-6l1-5z" fill="currentColor" stroke-width="0"/>',
+ bottle:'<path d="M9 3h6v3H9zM10 6v4C2 13 3 22 12 22s10-9 2-12V6"/><path fill="currentColor" stroke-width="0" d="M7 15q2-2 5 0t5 0Q17 20 12 20t-5-5"/>',
+ staff:'<path d="m3 21 11-11M16 2l1.8 4L22 8l-4.2 1.7L16 14l-2-4-4-2 4-2zM5 3v4M3 5h4m12 11v5m-2.5-2.5h5"/>',
+ heart:'<path d="M12 21C-8 8 7-2 12 7 17-2 32 8 12 21Z" fill="currentColor" stroke-width="1"/>',
+ check:'<path d="m3 12 6 6L21 6"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/>',
+ shop:'<path d="M5 11v10h14V11M3 9l2-6h14l2 6c0 4-5 4-6 1-2 3-4 3-6 0-1 3-6 3-6-1M10 21v-6h4v6"/>',
+ talk:'<path d="M3 5h18v12H10l-5 4v-4H3zM7 11h.3m4.6 0h.3m4.6 0h.3"/>',
+ fight:'<path d="M2 2l4 1 12 13-2 2L3 6zM13 19l6-6m-2 4 5 5M9 12l-5 6m7-9 7-6 4-1-1 4-6 6M5 13l6 6m-4-2-5 5"/>',
+ boss:'<path d="m2 5 6 5 4-7 4 7 6-5-2 12H4zM5 21h14"/>',
+ rune:'<path d="M12 2 5 12l7 10 7-10zM12 9v6"/>',
+ portal:'<path d="M3 20h18M6 17V9a6 6 0 0 1 12 0v8M9 12h6l-3-3m3 3-3 3"/>',
+ coin:'<circle cx="12" cy="12" r="10"/><path d="m12 6 4 6-4 6-4-6z"/>',
+ back:'<path d="M10 5l-7 7 7 7M3 12h18"/>',
+ save:'<path d="M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-7h10v7"/>'
+}
+export const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(art[k]||art.star)+'</svg>'
+export const sprite=(i,monster=false,extra='')=>'<span aria-hidden="true" class="sprite '+(monster?'monster ':'')+extra+'" style="--sx:'+(i%4*100/3)+'%;--sy:'+(Math.floor(i/4)*100/(monster?2:3))+'%"></span>'
